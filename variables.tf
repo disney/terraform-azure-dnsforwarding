@@ -356,3 +356,55 @@ variable "vnet_location" {
   type        = string
 }
 
+# Monitoring Variables
+variable "enable_monitoring" {
+  description = "Enable Azure Monitor integration and alerting"
+  type        = bool
+  default     = true
+}
+
+variable "log_analytics_workspace_name" {
+  description = "Name of the Log Analytics workspace for monitoring"
+  type        = string
+  default     = "law-dns-forwarding"
+}
+
+variable "log_analytics_retention_days" {
+  description = "Number of days to retain logs in Log Analytics workspace"
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.log_analytics_retention_days >= 30 && var.log_analytics_retention_days <= 730
+    error_message = "Log retention must be between 30 and 730 days."
+  }
+}
+
+variable "alert_email_addresses" {
+  description = "List of email addresses to receive monitoring alerts"
+  type        = list(string)
+  default     = []
+}
+
+variable "dns_failure_threshold_percent" {
+  description = "DNS query failure rate threshold percentage for alerts"
+  type        = number
+  default     = 5
+
+  validation {
+    condition     = var.dns_failure_threshold_percent >= 1 && var.dns_failure_threshold_percent <= 50
+    error_message = "DNS failure threshold must be between 1 and 50 percent."
+  }
+}
+
+variable "vmss_unhealthy_threshold_percent" {
+  description = "VMSS unhealthy instance threshold percentage for alerts"
+  type        = number
+  default     = 50
+
+  validation {
+    condition     = var.vmss_unhealthy_threshold_percent >= 25 && var.vmss_unhealthy_threshold_percent <= 100
+    error_message = "VMSS unhealthy threshold must be between 25 and 100 percent."
+  }
+}
+
